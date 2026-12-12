@@ -1,10 +1,9 @@
-// ============================================================
-// Queue.cpp  -  Implementasi Queue Antrean Tugas  (AQILAH)
-// ============================================================
 #include "Queue.h"
-#include "Tugas.h"      // untuk fungsi tampilan baris tugas
+#include "Tugas.h"
 #include <iostream>
 #include <iomanip>
+#include <string>
+
 using namespace std;
 
 void initQueue(Queue &q) {
@@ -18,12 +17,12 @@ bool isEmptyQueue(const Queue &q) {
 }
 
 bool sudahAdaDiQueue(const Queue &q, int idTugas) {
-    for (NodeQueue *cur = q.front; cur; cur = cur->next)
+    for (NodeQueue *cur = q.front; cur; cur = cur->next) {
         if (cur->data.id == idTugas) return true;
+    }
     return false;
 }
 
-// Masuk dari belakang (rear)
 bool enqueue(Queue &q, const Tugas &data) {
     if (sudahAdaDiQueue(q, data.id)) return false;
 
@@ -31,23 +30,26 @@ bool enqueue(Queue &q, const Tugas &data) {
     baru->data = data;
     baru->next = nullptr;
 
-    if (isEmptyQueue(q)) q.front = q.rear = baru;
-    else {
+    if (isEmptyQueue(q)) {
+        q.front = q.rear = baru;
+    } else {
         q.rear->next = baru;
         q.rear = baru;
     }
+
     q.jumlah++;
     return true;
 }
 
-// Keluar dari depan (front)
 bool dequeue(Queue &q, Tugas &hasil) {
     if (isEmptyQueue(q)) return false;
 
     NodeQueue *hapus = q.front;
     hasil = hapus->data;
     q.front = q.front->next;
+
     if (!q.front) q.rear = nullptr;
+
     delete hapus;
     q.jumlah--;
     return true;
@@ -62,17 +64,23 @@ bool peekQueue(const Queue &q, Tugas &hasil) {
 bool hapusDariQueue(Queue &q, int idTugas) {
     NodeQueue *prev = nullptr;
     NodeQueue *cur = q.front;
+
     while (cur && cur->data.id != idTugas) {
         prev = cur;
         cur = cur->next;
     }
+
     if (!cur) return false;
 
     if (!prev) q.front = cur->next;
-    else       prev->next = cur->next;
+    else prev->next = cur->next;
+
     if (cur == q.rear) q.rear = prev;
+
     delete cur;
     q.jumlah--;
+
+    if (!q.front) q.rear = nullptr;
     return true;
 }
 
@@ -87,7 +95,7 @@ bool perbaruiDiQueue(Queue &q, const Tugas &data) {
 }
 
 void kosongkanQueue(Queue &q) {
-    Tugas dummy;
+    Tugas dummy{};
     while (dequeue(q, dummy)) {}
 }
 
@@ -96,12 +104,15 @@ void tampilkanQueue(const Queue &q) {
         cout << "  (Antrean kosong)\n";
         return;
     }
+
     cout << left << setw(8) << "Urutan";
     tampilkanHeaderTugas();
+
     int no = 1;
     for (NodeQueue *cur = q.front; cur; cur = cur->next, no++) {
         cout << left << setw(8) << ("#" + to_string(no));
         tampilkanBarisTugas(cur->data);
     }
+
     cout << "Total antrean: " << q.jumlah << " tugas\n";
 }

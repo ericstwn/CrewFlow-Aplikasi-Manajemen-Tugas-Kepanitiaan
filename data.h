@@ -1,22 +1,6 @@
-// ================================================================
-//  Data.h  -  SATU-SATUNYA tempat definisi semua struct kelompok
-//  Proyek : Sistem Manajemen Tugas Kepanitiaan
-//
-//  ATURAN:
-//  1. Struct HANYA boleh didefinisikan di file ini (jangan di .h lain).
-//  2. File ini TIDAK memakai "using namespace std", jadi memakai std::string.
-//     Di file .cpp masing-masing boleh menulis "using namespace std;".
-//  3. Jangan ubah nama struct / field tanpa kabar ke seluruh anggota.
-//  4. Nama fungsi tidak boleh bentrok antar modul. Fungsi bernama sama
-//     boleh ada selama tipe parameternya berbeda, contoh:
-//     isEmpty(const Stack&) dan isEmpty(const Queue&).
-//     Kalau parameternya sama, beri akhiran modul, contoh:
-//     tampilkanTugas, tampilkanAnggota.
-// ================================================================
 
 #ifndef DATA_H
 #define DATA_H
-#include <iostream>
 #include <string>
 using namespace std;
 
@@ -35,6 +19,12 @@ const int PRIORITAS_RENDAH = 3;
         string username;
         string password;
     };
+
+    struct NodeAkun {
+        Akun data;
+        NodeAkun* next;
+    };
+    
 
 // ================================================================
 //  DATA UTAMA : Tugas
