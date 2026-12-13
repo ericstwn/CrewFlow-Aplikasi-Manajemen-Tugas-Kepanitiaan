@@ -1,35 +1,36 @@
 // Program uji modul Searching & Sorting (Shafira)
 #include <iostream>
-#include "Anggota.h"
+#include "data.h"
 #include "Tugas.h"
 #include "Searching.h"
 #include "Sorting.h"
-#include "DataContoh.h"
 #include "utils.h"
-<<<<<<< HEAD
-#include "anggota.h"
-#include "Tugas.h"
-#include "riwayat.h"
-#include "search_sort.h"
-=======
->>>>>>> 13c7200 (searching sorting belum fiks)
 using namespace std;
 
+static void isiTugasContoh(ListTugas &list) {
+    // id, nama, penanggungJawab, divisi, deadline (DD-MM-YYYY), prioritas, deskripsi, status
+    tambahTugas(list, {1, "Desain Poster",   "Budi Santoso", "Publikasi",  "20-12-2026", PRIORITAS_SEDANG, "Poster acara",   STATUS_IN_PROGRESS});
+    tambahTugas(list, {2, "Sewa Sound",      "Citra Dewi",   "Perlengkapan", "15-12-2026", PRIORITAS_TINGGI, "Sound system",  STATUS_PENDING});
+    tambahTugas(list, {3, "Susun Rundown",   "Andi Pratama", "Acara",      "18-12-2026", PRIORITAS_TINGGI, "Rundown acara",  STATUS_DONE});
+    tambahTugas(list, {4, "Cari Sponsor",    "Dina Lestari", "Dana Usaha", "05-01-2027", PRIORITAS_RENDAH, "Proposal sponsor", STATUS_PENDING});
+}
+
 int main() {
-    DaftarAnggota anggota;
-    DaftarTugas tugas;
-    isiAnggotaContoh(anggota);
-    isiTugasContoh(tugas);
+    ListTugas daftarTugas;
+    initListTugas(daftarTugas);
+    isiTugasContoh(daftarTugas);
 
     while (true) {
         cout << "\n=== UJI SEARCHING & SORTING ===\n"
              << "1. Pencarian & Filter\n"
-             << "2. Sorting (besar ke kecil)\n"
+             << "2. Sorting\n"
              << "0. Keluar\n";
         int p = bacaInt("Pilih: ", 0, 2);
         if (p == 0) break;
-        if (p == 1) menuPencarianFilter(anggota, tugas);
-        else menuSorting(anggota, tugas);
+        if (p == 1) menuPencarianFilter(daftarTugas);
+        else menuSorting(daftarTugas);
     }
+
+    hapusSemuaTugas(daftarTugas);
     return 0;
 }

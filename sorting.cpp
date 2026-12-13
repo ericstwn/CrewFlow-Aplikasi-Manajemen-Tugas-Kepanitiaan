@@ -1,4 +1,5 @@
 #include "Sorting.h"
+#include "Tugas.h"
 #include "utils.h"
 #include <iostream>
 using namespace std;
@@ -10,71 +11,45 @@ string namaAlgoritma(int algo) {
     return "Merge Sort";
 }
 
-static void tampilAnggota(const vector<Anggota> &v) {
-    if (v.empty()) { cout << "Tidak ada data anggota.\n"; return; }
-    cetakHeaderAnggota();
-    for (const Anggota &a : v) cetakBarisAnggota(a);
-    cout << v.size() << " data.\n";
-}
-
-static void tampilTugas(const vector<Tugas> &v, const DaftarAnggota &da) {
+static void tampilTugas(const vector<Tugas> &v) {
     if (v.empty()) { cout << "Tidak ada data tugas.\n"; return; }
-    cetakHeaderTugas();
-    for (const Tugas &t : v) cetakBarisTugas(t, da);
+    tampilkanHeaderTugas();
+    for (const Tugas &t : v) tampilkanBarisTugas(t);
     cout << v.size() << " data.\n";
 }
 
-// NIM berupa angka: bandingkan panjangnya dulu, baru isinya (supaya sama dengan membandingkan angka)
-static bool nimLebihBesar(const string &a, const string &b) {
-    if (a.size() != b.size()) return a.size() > b.size();
-    return a > b;
-}
-
-// Urutan status: Selesai (3) > Proses (2) > Belum (1)
-void menuSorting(const DaftarAnggota &da, const DaftarTugas &dt) {
+void menuSorting(const ListTugas &daftarTugas) {
     while (true) {
-        cout << "\n=== SORTING (BESAR KE KECIL) ===\n"
-             << "Anggota:\n"
-             << "  1. Nama (Z -> A)\n"
-             << "  2. NIM (terbesar -> terkecil)\n"
-             << "  3. ID (terbesar -> terkecil)\n"
-             << "Tugas:\n"
-             << "  4. Prioritas (Tinggi -> Rendah)\n"
-             << "  5. Status (Selesai -> Proses -> Belum)\n"
-             << "  6. Deadline (terbaru -> terlama)\n"
-             << "  7. Judul (Z -> A)\n"
-             << "  8. ID (terbesar -> terkecil)\n"
+        cout << "\n=== SORTING TUGAS ===\n"
+             << "1. Prioritas (Tinggi -> Rendah)\n"
+             << "2. Status (Done -> In Progress -> Pending)\n"
+             << "3. Deadline (terbaru -> terlama)\n"
+             << "4. Nama tugas (Z -> A)\n"
+             << "5. Penanggung jawab (Z -> A)\n"
+             << "6. Divisi (Z -> A)\n"
+             << "7. ID (terbesar -> terkecil)\n"
              << "0. Kembali\n";
-        int p = bacaInt("Pilih: ", 0, 8);
+        int p = bacaInt("Pilih: ", 0, 7);
         if (p == 0) return;
 
-        int algo = bacaIntOpsional("Algoritma (1=Bubble 2=Selection 3=Insertion 4=Merge) [1, Enter=Bubble]: ", 1, 4, 1);
+        int algo = bacaIntOpsional("Algoritma (1=Bubble 2=Selection 3=Insertion 4=Merge) [Enter=Bubble]: ", 1, 4, 1);
         cout << "Diurutkan dengan " << namaAlgoritma(algo) << ":\n";
 
-        if (p <= 3) {
-            vector<Anggota> v = da.keVector();
-            if (p == 1)
-                urutkan(v, algo, [](const Anggota &a, const Anggota &b) { return toLower(a.nama) > toLower(b.nama); });
-            else if (p == 2)
-                urutkan(v, algo, [](const Anggota &a, const Anggota &b) { return nimLebihBesar(a.nim, b.nim); });
-            else
-                urutkan(v, algo, [](const Anggota &a, const Anggota &b) { return a.id > b.id; });
-            tampilAnggota(v);
-        } else {
-            vector<Tugas> v = dt.keVector();
-            if (p == 4)
-                urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return a.prioritas > b.prioritas; });
-            else if (p == 5)
-                urutkan(v, algo, [](const Tugas &a, const Tugas &b) {
-                    return kodeDariStatus(a.status) > kodeDariStatus(b.status);
-                });
-            else if (p == 6)
-                urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return a.deadline > b.deadline; });
-            else if (p == 7)
-                urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return toLower(a.judul) > toLower(b.judul); });
-            else
-                urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return a.id > b.id; });
-            tampilTugas(v, da);
-        }
+        vector<Tugas> v = tugasKeVector(daftarTugas);
+        if (p == 1)
+            urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return a.prioritas < b.prioritas; });
+        else if (p == 2)
+            urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return kodeStatus(a.status) > kodeStatus(b.status); });
+        else if (p == 3)
+            urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return kunciTanggal(a.deadline) > kunciTanggal(b.deadline); });
+        else if (p == 4)
+            urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return toLower(a.nama) > toLower(b.nama); });
+        else if (p == 5)
+            urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return toLower(a.penanggungJawab) > toLower(b.penanggungJawab); });
+        else if (p == 6)
+            urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return toLower(a.divisi) > toLower(b.divisi); });
+        else
+            urutkan(v, algo, [](const Tugas &a, const Tugas &b) { return a.id > b.id; });
+        tampilTugas(v);
     }
 }

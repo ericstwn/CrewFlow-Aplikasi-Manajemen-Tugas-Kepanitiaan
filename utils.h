@@ -3,8 +3,10 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
 #include <cstdlib>
 #include <cctype>
+#include "data.h"
 using namespace std;
 
 inline string toLower(string s) {
@@ -58,32 +60,22 @@ inline bool bacaYaTidak(const string &prompt) {
     }
 }
 
-inline bool tanggalValid(const string &t) {
-    if (t.size() != 10 || t[4] != '-' || t[7] != '-') return false;
-    for (int i : {0, 1, 2, 3, 5, 6, 8, 9})
-        if (!isdigit((unsigned char)t[i])) return false;
-    int bln = stoi(t.substr(5, 2));
-    int hr  = stoi(t.substr(8, 2));
-    return bln >= 1 && bln <= 12 && hr >= 1 && hr <= 31;
+inline bool semuaAngka(const string &s) {
+    if (s.empty()) return false;
+    for (char c : s)
+        if (!isdigit((unsigned char)c)) return false;
+    return true;
 }
 
-inline string bacaTanggal(const string &prompt) {
+inline string bacaNIM(const string &prompt) {
     while (true) {
         string s = bacaString(prompt);
-        if (tanggalValid(s)) return s;
-        cout << "  Format tanggal harus YYYY-MM-DD (contoh 2026-11-20).\n";
+        if (semuaAngka(s)) return s;
+        cout << "  NIM harus berupa angka saja.\n";
     }
 }
 
-// Prioritas: 3 = Tinggi, 2 = Sedang, 1 = Rendah (makin besar makin penting)
-inline string namaPrioritas(int p) {
-    if (p == 3) return "Tinggi";
-    if (p == 2) return "Sedang";
-    return "Rendah";
-}
-
-// Menyeragamkan penulisan teks: spasi berlebih dibuang, huruf depan tiap kata
-// dibuat besar, sisanya kecil. Contoh: "  bUdi   santoso " -> "Budi Santoso"
+// Merapikan teks: "  bUdi   santoso " -> "Budi Santoso"
 inline string normalisasiTeks(const string &s) {
     string hasil;
     bool awalKata = true;
@@ -101,31 +93,29 @@ inline string normalisasiTeks(const string &s) {
     return hasil;
 }
 
-inline bool semuaAngka(const string &s) {
-    if (s.empty()) return false;
-    for (char c : s)
-        if (!isdigit((unsigned char)c)) return false;
-    return true;
+// ===== Fungsi bantu untuk Searching & Sorting (sesuai data.h) =====
+
+// "DD-MM-YYYY" -> angka YYYYMMDD supaya bisa dibandingkan
+inline int kunciTanggal(const string &t) {
+    if (t.size() != 10) return 0;
+    try {
+        return stoi(t.substr(6, 4)) * 10000 + stoi(t.substr(3, 2)) * 100 + stoi(t.substr(0, 2));
+    } catch (...) { return 0; }
 }
 
-inline string bacaNIM(const string &prompt) {
-    while (true) {
-        string s = bacaString(prompt);
-        if (semuaAngka(s)) return s;
-        cout << "  NIM harus berupa angka saja.\n";
-    }
+// Done (3) > In Progress (2) > Pending (1)
+inline int kodeStatus(const string &s) {
+    if (s == STATUS_DONE) return 3;
+    if (s == STATUS_IN_PROGRESS) return 2;
+    return 1;
 }
 
-inline string statusDariKode(int k) {
-    if (k == 1) return "Belum";
-    if (k == 2) return "Proses";
-    return "Selesai";
-}
-
-inline int kodeDariStatus(const string &s) {
-    if (s == "Belum") return 1;
-    if (s == "Proses") return 2;
-    return 3;
+// Salin linked list tugas ke vector (urutan asli di linked list tidak berubah)
+inline vector<Tugas> tugasKeVector(const ListTugas &list) {
+    vector<Tugas> hasil;
+    for (NodeTugas *p = list.head; p != nullptr; p = p->next)
+        hasil.push_back(p->data);
+    return hasil;
 }
 
 #endif

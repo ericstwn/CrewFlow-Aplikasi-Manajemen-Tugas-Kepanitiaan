@@ -3,12 +3,10 @@
 
 #include <vector>
 #include <string>
-#include "Data.h"
-#include "Anggota.h"
-#include "Tugas.h"
+#include "data.h"
 using namespace std;
 
-// ===== Searching (Linear Search utama) & Filter - dibuat oleh Shafira =====
+// ===== Searching & Filter - dibuat oleh Shafira =====
 // Pencarian bekerja pada SALINAN data (vector) dan tidak peka huruf besar/kecil.
 
 // Linear search: mengembalikan indeks semua elemen yang cocok
@@ -43,6 +41,6 @@ vector<T> saring(const vector<T> &a, Pred cocok) {
 }
 
 // Menu: 1. Pencarian  2. Filter
-void menuPencarianFilter(const DaftarAnggota &da, const DaftarTugas &dt);
+void menuPencarianFilter(const ListTugas &daftarTugas);
 
 #endif
