@@ -8,7 +8,7 @@
 #include "Queue.h"
 #include "Searching.h"
 #include "Sorting.h"
-
+#include "stack.h"
 using namespace std;
 
 static NodeAkun* headAkun = nullptr;
@@ -16,7 +16,7 @@ static NodeAkun* tailAkun = nullptr;
 
 static ListTugas daftarTugas{};
 static Queue antreanTugas{};
-
+static Stack riwayat{};
 static const string FILE_AKUN = "data/akun.txt";
 
 namespace {
@@ -183,7 +183,7 @@ void tambahTugasMenu(ListTugas& daftar) {
     data.id = buatIdTugas();
     data.status = STATUS_PENDING;
     tambahTugas(daftar, data);
-
+    catatTambah(riwayat, data);
     cout << "Tugas berhasil ditambahkan.\nID tugas: " << data.id << "\n";
     cout << "Penanggung jawab: " << namaAnggota << " | Divisi: " << namaDivisi << "\n";
 }
@@ -222,9 +222,9 @@ void editTugasMenu(ListTugas& daftar, Queue& antrean) {
     cout << "Deskripsi baru: ";
     getline(cin, baru.deskripsi);
     if (!bacaStatus(baru.status)) return;
-
+    Tugas lama = node->data;
     if (!editTugas(daftar, id, baru)) { cout << "Gagal memperbarui tugas.\n"; return; }
-
+    catatEdit(riwayat, lama, baru);
     if (baru.status == STATUS_DONE) hapusDariQueue(antrean, id);
     else perbaruiDiQueue(antrean, baru);
 
@@ -237,6 +237,7 @@ void hapusTugasMenu(ListTugas& daftar, Queue& antrean) {
     Tugas dataDihapus{};
     if (hapusTugas(daftar, id, dataDihapus)) {
         hapusDariQueue(antrean, id);
+        catatHapus(riwayat, dataDihapus);
         cout << "Tugas '" << dataDihapus.nama << "' berhasil dihapus.\n";
     } else {
         cout << "Tugas tidak ditemukan.\n";
@@ -320,7 +321,9 @@ void menuAntrean(ListTugas& daftar, Queue& antrean) {
                 if (node != nullptr) {
                     Tugas diperbarui = node->data;
                     diperbarui.status = STATUS_IN_PROGRESS;
+                    Tugas lama = node->data;
                     editTugas(daftar, hasil.id, diperbarui);
+                    catatEdit(riwayat, lama, diperbarui);
                     hasil.status = STATUS_IN_PROGRESS;
                 }
                 cout << "Tugas berikutnya berhasil diproses:\n";
@@ -339,7 +342,63 @@ void menuAntrean(ListTugas& daftar, Queue& antrean) {
         }
     } while (pilihan != 0);
 }
+void undoTerakhir(ListTugas& daftar, Queue& antrean) {
+    Aksi aksi{};
 
+    // Edit/hapus hanya bisa di-undo jika penanggung jawab lamanya masih ada
+    if (peek(riwayat, aksi) && aksi.jenis != AKSI_TAMBAH) {
+        string nama, divisi;
+        if (!cariAnggotaByNim(aksi.sebelum.penanggungJawab, nama, divisi)) {
+            cout << "Undo dibatalkan: anggota dengan NIM " << aksi.sebelum.penanggungJawab
+                 << " sudah tidak ada.\n";
+            return;
+        }
+    }
+
+    if (!undoAksi(riwayat, aksi)) return;
+
+    if (aksi.jenis == AKSI_TAMBAH) {
+        Tugas dibuang{};
+        hapusTugas(daftar, aksi.sesudah.id, dibuang);
+        hapusDariQueue(antrean, aksi.sesudah.id);
+        return;
+    }
+
+    Tugas pulih = aksi.sebelum;
+    string nama;
+    cariAnggotaByNim(pulih.penanggungJawab, nama, pulih.divisi); // divisi terbaru
+
+    if (aksi.jenis == AKSI_HAPUS) {
+        tambahTugas(daftar, pulih);
+    } else {
+        editTugas(daftar, pulih.id, pulih);
+        if (pulih.status == STATUS_PENDING) perbaruiDiQueue(antrean, pulih);
+        else hapusDariQueue(antrean, pulih.id);
+    }
+}
+
+void menuRiwayat(ListTugas& daftar, Queue& antrean) {
+    int pilihan = -1;
+    do {
+        cout << "\n================================\n";
+        cout << "         RIWAYAT KERJA\n";
+        cout << "================================\n";
+        cout << "1. Lihat Riwayat\n";
+        cout << "2. Lihat Recycle Bin\n";
+        cout << "3. Undo Aksi Terakhir\n";
+        cout << "0. Kembali ke Dashboard\n";
+
+        if (!bacaAngka("Pilih menu: ", pilihan)) continue;
+
+        switch (pilihan) {
+            case 1: tampilkanRiwayat(riwayat); break;
+            case 2: tampilkanRecycleBin(riwayat); break;
+            case 3: undoTerakhir(daftar, antrean); break;
+            case 0: cout << "Kembali ke Dashboard.\n"; break;
+            default: cout << "Pilihan tidak valid.\n";
+        }
+    } while (pilihan != 0);
+}
 // ================= DASHBOARD =================
 int dashboard(const string& username) {
     int pilihan = -1;
@@ -368,7 +427,7 @@ int dashboard(const string& username) {
             case 3: cout << "Fitur Manajemen Jadwal belum tersedia.\n"; break;
             case 4: menuAntrean(daftarTugas, antreanTugas); break;
             case 5: menuPencarianFilter(daftarTugas); break;
-            case 6: cout << "Fitur Riwayat Kerja / Stack belum tersedia.\n"; break;
+            case 6: menuRiwayat(daftarTugas, antreanTugas); break;
             case 7: cout << "Fitur Notifikasi Tugas belum tersedia.\n"; break;
             case 8: cout << "Berhasil Logout.\n"; return 1;
             case 9: cout << "Terima kasih sudah menggunakan CrewFlow.\n"; return 0;
@@ -385,6 +444,7 @@ int main() {
 
     initListTugas(daftarTugas);
     initQueue(antreanTugas);
+    createStack(riwayat);
     bacaDataAkun();
 
     while (programBerjalan) {
@@ -429,7 +489,7 @@ int main() {
             cout << "Pilihan tidak valid.\n";
         }
     }
-
+    kosongkanStack(riwayat);
     kosongkanQueue(antreanTugas);
     hapusSemuaTugas(daftarTugas);
     hapusSemuaDivisi();
