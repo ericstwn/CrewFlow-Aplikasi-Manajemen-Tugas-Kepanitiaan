@@ -4,7 +4,7 @@
 #include <vector>
 #include <string>
 #include <utility>
-#include "Data.h"
+#include "data.h"
 #include "Anggota.h"
 #include "Tugas.h"
 using namespace std;
@@ -14,6 +14,7 @@ using namespace std;
 // Parameter 'dahulu(a, b)' bernilai true jika a harus berada SEBELUM b.
 // Untuk urutan besar ke kecil, dahulu(a, b) dibuat dengan a > b.
 
+void menuSorting(const DaftarTugas &da, const DaftarTugas &dt);
 template <typename T, typename Cmp>
 void bubbleSort(vector<T> &a, Cmp dahulu) {
     int n = (int)a.size();

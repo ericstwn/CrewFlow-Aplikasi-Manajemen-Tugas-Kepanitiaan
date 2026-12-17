@@ -50,23 +50,23 @@ string teksPrioritas(int prioritas) {
 
 void tampilkanHeaderTugas() {
     cout << left << setw(5)  << "ID"
-         << setw(24) << "Nama Tugas"
-         << setw(14) << "PJ (NIM)"
-         << setw(12) << "Divisi"
-         << setw(12) << "Deadline"
-         << setw(10) << "Prioritas"
-         << "Status" << "\n";
+        << setw(24) << "Nama Tugas"
+        << setw(14) << "PJ (NIM)"
+        << setw(12) << "Divisi"
+        << setw(12) << "Deadline"
+        << setw(10) << "Prioritas"
+        << "Status" << "\n";
     cout << string(91, '-') << "\n";
 }
 
 void tampilkanBarisTugas(const Tugas &t) {
     cout << left << setw(5)  << t.id
-         << setw(24) << t.nama
-         << setw(14) << t.penanggungJawab
-         << setw(12) << t.divisi
-         << setw(12) << t.deadline
-         << setw(10) << teksPrioritas(t.prioritas)
-         << t.status << "\n";
+        << setw(24) << t.nama
+        << setw(14) << t.penanggungJawab
+        << setw(12) << t.divisi
+        << setw(12) << t.deadline
+        << setw(10) << teksPrioritas(t.prioritas)
+        << t.status << "\n";
 }
 
 void tampilkanTugas(const ListTugas &list) {

@@ -45,6 +45,7 @@ struct Tugas {
 //  File : Anggota.h, Anggota.cpp
 // ================================================================
 struct Anggota {
+    string DaftarAnggota;
     string nama;
     string nim;
     Anggota* next;
@@ -69,6 +70,7 @@ struct NodeTugas {
 struct ListTugas {
     NodeTugas* head;
     NodeTugas* tail;
+    
     int jumlah;
 };
 

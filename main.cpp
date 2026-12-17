@@ -2,12 +2,12 @@
 #include <fstream>
 #include <limits>
 #include <string>
-
 #include "data.h"
 #include "Anggota.h"
 #include "Tugas.h"
 #include "Queue.h"
 #include "Menu.h"
+#include "searching.h"
 
 using namespace std;
 
@@ -184,7 +184,7 @@ int dashboard(const string& username) {
                 menuAntrean(daftarTugas, antreanTugas);
                 break;
             case 5:
-                cout << "Fitur Searching / BST belum tersedia.\n";
+                menuSearching(daftarSeraching);
                 break;
             case 6:
                 cout << "Fitur Riwayat Kerja / Stack belum tersedia.\n";
