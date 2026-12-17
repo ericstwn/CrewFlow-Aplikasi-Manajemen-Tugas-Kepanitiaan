@@ -1,6 +1,5 @@
 #include "Sorting.h"
 #include "Tugas.h"
-#include "utils.h"
 #include <iostream>
 using namespace std;
 

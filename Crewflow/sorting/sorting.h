@@ -1,22 +1,78 @@
 #ifndef SORTING_H
 #define SORTING_H
 
+#include <iostream>
 #include <vector>
 #include <string>
 #include <utility>
+#include <cstdlib>
+#include <cctype>
 #include "data.h"
-<<<<<<< HEAD
-#include "Anggota.h"
-#include "Tugas.h"
-=======
->>>>>>> 631cffebe18cfc47ffeb9f07ce52c579e5212c9f
 using namespace std;
 
-// ===== Sorting (Bubble, Selection, Insertion, Merge) - dibuat oleh Shafira =====
-// Semua algoritma bekerja pada SALINAN data (vector), jadi urutan asli di linked list tidak berubah.
-// Parameter 'dahulu(a, b)' bernilai true jika a harus berada SEBELUM b.
+// ===== Fungsi bantu =====
+inline string toLower(string s) {
+    for (char &c : s) c = (char)tolower((unsigned char)c);
+    return s;
+}
 
-void menuSorting(const DaftarTugas &da, const DaftarTugas &dt);
+inline string bacaString(const string &prompt) {
+    string s;
+    cout << prompt;
+    if (!getline(cin, s)) { cout << "\nInput selesai.\n"; exit(0); }
+    return s;
+}
+
+inline int bacaInt(const string &prompt, int minV, int maxV) {
+    while (true) {
+        string s = bacaString(prompt);
+        try {
+            size_t pos;
+            int v = stoi(s, &pos);
+            if (pos == s.size() && v >= minV && v <= maxV) return v;
+        } catch (...) {}
+        cout << "  Input tidak valid (isi angka " << minV << "-" << maxV << ").\n";
+    }
+}
+
+inline int bacaIntOpsional(const string &prompt, int minV, int maxV, int tetap) {
+    while (true) {
+        string s = bacaString(prompt);
+        if (s.empty()) return tetap;
+        try {
+            size_t pos;
+            int v = stoi(s, &pos);
+            if (pos == s.size() && v >= minV && v <= maxV) return v;
+        } catch (...) {}
+        cout << "  Input tidak valid (isi angka " << minV << "-" << maxV << ").\n";
+    }
+}
+
+// "DD-MM-YYYY" -> YYYYMMDD
+inline int kunciTanggal(const string &t) {
+    if (t.size() != 10) return 0;
+    try {
+        return stoi(t.substr(6, 4)) * 10000 + stoi(t.substr(3, 2)) * 100 + stoi(t.substr(0, 2));
+    } catch (...) { return 0; }
+}
+
+// Done (3) > In Progress (2) > Pending (1)
+inline int kodeStatus(const string &s) {
+    if (s == STATUS_DONE) return 3;
+    if (s == STATUS_IN_PROGRESS) return 2;
+    return 1;
+}
+
+// Salin linked list tugas ke vector (urutan asli tidak berubah)
+inline vector<Tugas> tugasKeVector(const ListTugas &list) {
+    vector<Tugas> hasil;
+    for (NodeTugas *p = list.head; p != nullptr; p = p->next)
+        hasil.push_back(p->data);
+    return hasil;
+}
+
+// ===== Algoritma sorting =====
+// dahulu(a, b) bernilai true jika a harus berada SEBELUM b
 template <typename T, typename Cmp>
 void bubbleSort(vector<T> &a, Cmp dahulu) {
     int n = (int)a.size();
@@ -90,8 +146,6 @@ void urutkan(vector<T> &a, int algo, Cmp dahulu) {
 }
 
 string namaAlgoritma(int algo);
-
-// Menu sorting tugas
 void menuSorting(const ListTugas &daftarTugas);
 
 #endif
