@@ -445,6 +445,62 @@ void menuRiwayat(ListTugas& daftar, Queue& antrean) {
         }
     } while (pilihan != 0);
 }
+
+// ================= MENU NOTIFIKASI =================
+void menuNotifikasi(const ListTugas& daftar) {
+    cout << "\n================================\n";
+    cout << "        NOTIFIKASI TUGAS\n";
+    cout << "================================\n";
+
+    if (isEmptyTugas(daftar)) {
+        cout << "Belum ada tugas yang terdaftar.\n";
+        return;
+    }
+
+    int jumlahTinggi = 0;
+    int jumlahPending = 0;
+    int jumlahProgress = 0;
+
+    // 1. Peringatan Tugas Prioritas Tinggi (belum Done)
+    cout << "\n[!] PRIORITAS TINGGI (Belum Selesai):\n";
+    for (NodeTugas* cur = daftar.head; cur != nullptr; cur = cur->next) {
+        if (cur->data.prioritas == PRIORITAS_TINGGI && cur->data.status != STATUS_DONE) {
+            cout << " - [ID " << cur->data.id << "] " << cur->data.nama
+                 << " | Deadline: " << cur->data.deadline
+                 << " | Status: " << cur->data.status << "\n";
+            jumlahTinggi++;
+        }
+    }
+    if (jumlahTinggi == 0) cout << " (Tidak ada)\n";
+
+    // 2. Pengingat Tugas Pending
+    cout << "\n[~] TUGAS PENDING (Belum Dikerjakan):\n";
+    for (NodeTugas* cur = daftar.head; cur != nullptr; cur = cur->next) {
+        if (cur->data.status == STATUS_PENDING) {
+            cout << " - [ID " << cur->data.id << "] " << cur->data.nama
+                 << " | PJ: " << cur->data.penanggungJawab
+                 << " | Deadline: " << cur->data.deadline << "\n";
+            jumlahPending++;
+        }
+    }
+    if (jumlahPending == 0) cout << " (Tidak ada)\n";
+
+    // 3. Tugas Sedang Berjalan
+    cout << "\n[*] SEDANG DIKERJAKAN (In Progress):\n";
+    for (NodeTugas* cur = daftar.head; cur != nullptr; cur = cur->next) {
+        if (cur->data.status == STATUS_IN_PROGRESS) {
+            cout << " - [ID " << cur->data.id << "] " << cur->data.nama
+                 << " | PJ: " << cur->data.penanggungJawab
+                 << " | Deadline: " << cur->data.deadline << "\n";
+            jumlahProgress++;
+        }
+    }
+    if (jumlahProgress == 0) cout << " (Tidak ada)\n";
+
+    cout << "\nRingkasan: " << jumlahTinggi << " prioritas tinggi, "
+         << jumlahPending << " pending, " << jumlahProgress << " in progress.\n";
+}
+
 // ================= DASHBOARD =================
 int dashboard(const string& username) {
     int pilihan = -1;
@@ -474,7 +530,7 @@ int dashboard(const string& username) {
             case 4: menuAntrean(daftarTugas, antreanTugas); break;
             case 5: menuPencarianFilter(daftarTugas); break;
             case 6: menuRiwayat(daftarTugas, antreanTugas); break;
-            case 7: cout << "Fitur Notifikasi Tugas belum tersedia.\n"; break;
+            case 7: menuNotifikasi(daftarTugas); break;
             case 8: cout << "Berhasil Logout.\n"; return 1;
             case 9: cout << "Terima kasih sudah menggunakan CrewFlow.\n"; return 0;
             default: cout << "Pilihan tidak valid.\n";
