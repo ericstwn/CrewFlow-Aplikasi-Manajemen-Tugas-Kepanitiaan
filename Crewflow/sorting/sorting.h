@@ -5,14 +5,16 @@
 #include <string>
 #include <utility>
 #include "data.h"
+<<<<<<< HEAD
 #include "Anggota.h"
 #include "Tugas.h"
+=======
+>>>>>>> 631cffebe18cfc47ffeb9f07ce52c579e5212c9f
 using namespace std;
 
-// ===== Sorting (Bubble Sort utama) - dibuat oleh Shafira =====
+// ===== Sorting (Bubble, Selection, Insertion, Merge) - dibuat oleh Shafira =====
 // Semua algoritma bekerja pada SALINAN data (vector), jadi urutan asli di linked list tidak berubah.
 // Parameter 'dahulu(a, b)' bernilai true jika a harus berada SEBELUM b.
-// Untuk urutan besar ke kecil, dahulu(a, b) dibuat dengan a > b.
 
 void menuSorting(const DaftarTugas &da, const DaftarTugas &dt);
 template <typename T, typename Cmp>
@@ -26,7 +28,7 @@ void bubbleSort(vector<T> &a, Cmp dahulu) {
                 tukar = true;
             }
         }
-        if (!tukar) break;   // sudah urut, berhenti lebih awal
+        if (!tukar) break;
     }
 }
 
@@ -89,7 +91,7 @@ void urutkan(vector<T> &a, int algo, Cmp dahulu) {
 
 string namaAlgoritma(int algo);
 
-// Menu sorting anggota dan tugas (semua urutan besar -> kecil)
-void menuSorting(const DaftarAnggota &da, const DaftarTugas &dt);
+// Menu sorting tugas
+void menuSorting(const ListTugas &daftarTugas);
 
 #endif
