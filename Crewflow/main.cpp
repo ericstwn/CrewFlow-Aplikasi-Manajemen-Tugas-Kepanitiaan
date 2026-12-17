@@ -198,32 +198,78 @@ void cariTugasMenu(const ListTugas& daftar) {
 }
 
 void editTugasMenu(ListTugas& daftar, Queue& antrean) {
-    int id;
-    if (!bacaAngka("Masukkan ID tugas yang akan diubah: ", id)) return;
-    NodeTugas* node = cariTugasById(daftar, id);
-    if (node == nullptr) { cout << "Tugas tidak ditemukan.\n"; return; }
-
-    Tugas baru = node->data;
-    string namaAnggota, namaDivisi;
-
-    cout << "Nama tugas baru: ";
-    getline(cin, baru.nama);
-    cout << "NIM penanggung jawab baru: ";
-    getline(cin, baru.penanggungJawab);
-    if (!cariAnggotaByNim(baru.penanggungJawab, namaAnggota, namaDivisi)) {
-        cout << "Anggota dengan NIM tersebut tidak ditemukan. Perubahan dibatalkan.\n";
+    if (isEmptyTugas(daftar)) {
+        cout << "Belum ada tugas yang terdaftar.\n";
         return;
     }
-    baru.divisi = namaDivisi;
 
-    cout << "Deadline baru (DD-MM-YYYY): ";
-    getline(cin, baru.deadline);
-    if (!bacaPrioritas(baru.prioritas)) return;
-    cout << "Deskripsi baru: ";
-    getline(cin, baru.deskripsi);
-    if (!bacaStatus(baru.status)) return;
+    // 1. Tampilkan semua tugas yang ada terlebih dahulu
+    cout << "\n=== DAFTAR TUGAS SAAT INI ===\n";
+    tampilkanTugas(daftar);
+
+    // 2. Minta ID tugas yang akan diubah
+    int id;
+    if (!bacaAngka("\nMasukkan ID tugas yang akan diubah: ", id)) return;
+    NodeTugas* node = cariTugasById(daftar, id);
+    if (node == nullptr) {
+        cout << "Tugas dengan ID " << id << " tidak ditemukan.\n";
+        return;
+    }
+
+    // 3. Tampilkan detail tugas yang dipilih agar user yakin
+    cout << "\n--- Tugas yang dipilih ---\n";
+    tampilkanDetailTugas(node->data);
+
+    // 4. Pilihan: ubah status saja atau ubah detail tugas
+    int pilihanUbah;
+    cout << "\n=== PILIHAN UBAH TUGAS ===\n";
+    cout << "1. Ubah Status Saja\n";
+    cout << "2. Ubah Detail Tugas\n";
+    cout << "0. Batal\n";
+    if (!bacaAngka("Pilih opsi: ", pilihanUbah)) return;
+
     Tugas lama = node->data;
-    if (!editTugas(daftar, id, baru)) { cout << "Gagal memperbarui tugas.\n"; return; }
+    Tugas baru = node->data;
+
+    if (pilihanUbah == 1) {
+        if (!bacaStatus(baru.status)) return;
+    } else if (pilihanUbah == 2) {
+        string namaAnggota, namaDivisi;
+
+        cout << "Nama tugas baru: ";
+        getline(cin, baru.nama);
+        if (baru.nama.empty()) {
+            cout << "Nama tugas tidak boleh kosong. Perubahan dibatalkan.\n";
+            return;
+        }
+
+        cout << "NIM penanggung jawab baru: ";
+        getline(cin, baru.penanggungJawab);
+        if (!cariAnggotaByNim(baru.penanggungJawab, namaAnggota, namaDivisi)) {
+            cout << "Anggota dengan NIM tersebut tidak ditemukan. Perubahan dibatalkan.\n";
+            return;
+        }
+        baru.divisi = namaDivisi;
+
+        cout << "Deadline baru (DD-MM-YYYY): ";
+        getline(cin, baru.deadline);
+        if (!bacaPrioritas(baru.prioritas)) return;
+
+        cout << "Deskripsi baru: ";
+        getline(cin, baru.deskripsi);
+    } else if (pilihanUbah == 0) {
+        cout << "Perubahan dibatalkan.\n";
+        return;
+    } else {
+        cout << "Pilihan tidak valid.\n";
+        return;
+    }
+
+    if (!editTugas(daftar, id, baru)) {
+        cout << "Gagal memperbarui tugas.\n";
+        return;
+    }
+
     catatEdit(riwayat, lama, baru);
     if (baru.status == STATUS_DONE) hapusDariQueue(antrean, id);
     else perbaruiDiQueue(antrean, baru);
