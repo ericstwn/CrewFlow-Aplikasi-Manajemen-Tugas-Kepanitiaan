@@ -71,11 +71,27 @@ inline vector<Tugas> tugasKeVector(const ListTugas &list) {
     return hasil;
 }
 
+// ===== Tampilan langkah =====
+// saklar tampilan langkah (aman untuk C++11)
+inline bool& modeLangkah() {
+    static bool aktif = false;
+    return aktif;
+}
+
+// cetak urutan ID saat ini, contoh: Putaran 1: [1] [3] [2]
+inline void cetakUrutan(const vector<Tugas> &a, const string &ket) {
+    if (!modeLangkah()) return;
+    cout << "  " << ket << ": ";
+    for (const Tugas &t : a) cout << "[" << t.id << "] ";
+    cout << "\n";
+}
+
 // ===== Algoritma sorting =====
 // dahulu(a, b) bernilai true jika a harus berada SEBELUM b
 template <typename T, typename Cmp>
 void bubbleSort(vector<T> &a, Cmp dahulu) {
     int n = (int)a.size();
+    cetakUrutan(a, "Awal");
     for (int i = 0; i < n - 1; i++) {
         bool tukar = false;
         for (int j = 0; j < n - 1 - i; j++) {
@@ -84,6 +100,7 @@ void bubbleSort(vector<T> &a, Cmp dahulu) {
                 tukar = true;
             }
         }
+        cetakUrutan(a, "Putaran " + to_string(i + 1));
         if (!tukar) break;
     }
 }
@@ -91,17 +108,20 @@ void bubbleSort(vector<T> &a, Cmp dahulu) {
 template <typename T, typename Cmp>
 void selectionSort(vector<T> &a, Cmp dahulu) {
     int n = (int)a.size();
+    cetakUrutan(a, "Awal");
     for (int i = 0; i < n - 1; i++) {
         int idx = i;
         for (int j = i + 1; j < n; j++)
             if (dahulu(a[j], a[idx])) idx = j;
         if (idx != i) swap(a[i], a[idx]);
+        cetakUrutan(a, "Langkah " + to_string(i + 1));
     }
 }
 
 template <typename T, typename Cmp>
 void insertionSort(vector<T> &a, Cmp dahulu) {
     int n = (int)a.size();
+    cetakUrutan(a, "Awal");
     for (int i = 1; i < n; i++) {
         T kunci = a[i];
         int j = i - 1;
@@ -110,6 +130,7 @@ void insertionSort(vector<T> &a, Cmp dahulu) {
             j--;
         }
         a[j + 1] = kunci;
+        cetakUrutan(a, "Sisip data ke-" + to_string(i + 1));
     }
 }
 
@@ -127,11 +148,13 @@ void mergeSortRek(vector<T> &a, vector<T> &tmp, int kiri, int kanan, Cmp dahulu)
     while (i <= tengah) tmp[k++] = a[i++];
     while (j <= kanan) tmp[k++] = a[j++];
     for (int x = kiri; x <= kanan; x++) a[x] = tmp[x];
+    cetakUrutan(a, "Gabung posisi " + to_string(kiri + 1) + "-" + to_string(kanan + 1));
 }
 
 template <typename T, typename Cmp>
 void mergeSort(vector<T> &a, Cmp dahulu) {
     if (a.size() < 2) return;
+    cetakUrutan(a, "Awal");
     vector<T> tmp(a.size());
     mergeSortRek(a, tmp, 0, (int)a.size() - 1, dahulu);
 }
