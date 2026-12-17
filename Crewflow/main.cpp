@@ -9,6 +9,7 @@
 #include "Searching.h"
 #include "Sorting.h"
 #include "stack.h"
+#include "jadwal/jadwal.h"
 using namespace std;
 
 static NodeAkun* headAkun = nullptr;
@@ -17,6 +18,7 @@ static NodeAkun* tailAkun = nullptr;
 static ListTugas daftarTugas{};
 static Queue antreanTugas{};
 static Stack riwayat{};
+static ListJadwal daftarJadwal{};
 static const string FILE_AKUN = "data/akun.txt";
 
 namespace {
@@ -526,7 +528,7 @@ int dashboard(const string& username) {
         switch (pilihan) {
             case 1: menuAnggota(daftarTugas); break;
             case 2: menuTugas(daftarTugas, antreanTugas); break;
-            case 3: cout << "Fitur Manajemen Jadwal belum tersedia.\n"; break;
+            case 3: menuJadwal(daftarJadwal); break;
             case 4: menuAntrean(daftarTugas, antreanTugas); break;
             case 5: menuPencarianFilter(daftarTugas); break;
             case 6: menuRiwayat(daftarTugas, antreanTugas); break;
